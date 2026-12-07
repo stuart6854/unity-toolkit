@@ -3,6 +3,19 @@
 All notable changes to this package are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.16.0] - 2026-12-07
+
+### Added
+- **Greybox shapes**: parametric `GreyboxShape` component that rebuilds its mesh when its fields change. Scenes store only the settings.
+  - Basics: Box, Ramp, Cylinder, Cone, Sphere, Capsule, Torus.
+  - Traversal: Stairs, Spiral Stairs, Curved Ramp, Arch, Door Frame, Pillar.
+  - Architecture: Wall (with door/window openings), Floor, Room (optional ceiling, openings on the front wall), Corner Wall, T Wall.
+  - Reference: 1.8 m Reference Figure, Jump Gauge, Grid Floor.
+  - GameObject > Toolkit > Greybox menu and a Greybox Scene view overlay (Tools > Toolkit > Greybox Palette). Shapes spawn where the Scene view is looking.
+  - Scene view face handles for resizing, with size snapping (default 0.25 m). Settings are in the overlay and Preferences > Toolkit.
+  - Prototype materials and colliders by default. Inspector shows only the fields each shape uses, has material swatches, and has **Bake to Mesh Asset**.
+  - Scripting API for editor tools and AI agents: `GreyboxEditorUtility.Create` (with Undo) and `GreyboxShape.Create` / `Rebuild()`.
+
 ## [0.15.1] - 2026-11-01
 
 ### Fixed

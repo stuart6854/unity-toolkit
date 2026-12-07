@@ -56,7 +56,7 @@ namespace StuMillman.Toolkit.Editor.Prototype
             window.minSize = new Vector2(320, 360);
         }
 
-        static string Folder
+        public static string Folder
         {
             get
             {

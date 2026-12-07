@@ -1,3 +1,4 @@
+using StuMillman.Toolkit.Editor.Greybox;
 using UnityEditor;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace StuMillman.Toolkit.Editor.Tools
         static SettingsProvider Create() => new("Preferences/Toolkit", SettingsScope.User)
         {
             label = "Toolkit",
-            keywords = new[] { "auto save", "autosave", "play mode", "tint", "bootstrap", "hierarchy", "header" },
+            keywords = new[] { "auto save", "autosave", "play mode", "tint", "bootstrap", "hierarchy", "header", "greybox", "snap" },
             guiHandler = _ => DrawGUI(),
         };
 
@@ -42,6 +43,13 @@ namespace StuMillman.Toolkit.Editor.Tools
                         PlayModeTint.Tint = PlayModeTint.DefaultTint;
                 }
             }
+
+            Header("Greybox");
+            GreyboxSettings.SnapEnabled = EditorGUILayout.Toggle("Snap sizes and placement", GreyboxSettings.SnapEnabled);
+            using (new EditorGUI.DisabledScope(!GreyboxSettings.SnapEnabled))
+            using (new EditorGUI.IndentLevelScope())
+                GreyboxSettings.SnapSize = EditorGUILayout.FloatField("Snap size (m)", GreyboxSettings.SnapSize);
+            GreyboxSettings.HandlesEnabled = EditorGUILayout.Toggle("Resize handles in Scene view", GreyboxSettings.HandlesEnabled);
 
             Header("Other tools");
             BootstrapPlayModeEditor.Enabled = EditorGUILayout.Toggle("Bootstrap Play Mode", BootstrapPlayModeEditor.Enabled);

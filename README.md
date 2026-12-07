@@ -7,16 +7,16 @@ Personal toolkit for **Unity 6+**. It starts with a **Project Setup** window for
 In Unity, open **Window > Package Manager**, click **+ > Install package from git URL...**, then enter:
 
 ```
-https://github.com/stuart6854/unity-toolkit.git#v0.15.1
+https://github.com/stuart6854/unity-toolkit.git#v0.16.0
 ```
 
 You can also add it to `Packages/manifest.json`:
 
 ```json
-"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.15.1"
+"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.16.0"
 ```
 
-To get the latest commit on `main`, leave off `#v0.15.1`. Pinning a tag is recommended.
+To get the latest commit on `main`, leave off `#v0.16.0`. Pinning a tag is recommended.
 
 ## Project Setup
 
@@ -51,6 +51,42 @@ if (!StuMillman.Toolkit.BootstrapPlayMode.WillLoadEditedScene)
 ### Prototype materials
 
 **Tools > Toolkit > Prototype Materials** creates materials using the package's world-space triplanar shader. The grid stays 1 tile = `Tile Size` metres however objects are scaled or rotated. Pick a preset colour (Floor, Wall, Interactive, Water, Vegetation, Danger, Special), a pattern (Grid, Checker, Plain) and click **Create Material**. **Create Default Set** makes one grid material per preset. Lighting is simple: main light with shadows, ambient and fog (no additional lights).
+
+### Greybox shapes
+
+Parametric shapes for blocking out levels. Each one is a `GreyboxShape` component that rebuilds its mesh when you change its fields. The mesh isn't saved into the scene, so scene files only store the settings.
+
+- **Create:** **GameObject > Toolkit > Greybox**, or the **Greybox** Scene view overlay (**Tools > Toolkit > Greybox Palette**). Shapes spawn where the Scene view is looking, snapped to the grid.
+- **Edit:** drag the face handles in the Scene view to resize. The opposite face stays put and sizes snap (default 0.25 m). The Inspector only shows the fields the shape uses, plus colour swatches for the prototype materials.
+- **Defaults:** prototype materials (Floor for floors, Wall for everything else), plus a BoxCollider for Box/Floor and a MeshCollider for other shapes.
+- **Finish:** **Bake to Mesh Asset** saves the mesh to `Assets/_Project/Art/Models/Greybox` and removes the component.
+- Snap and handle settings are in the overlay and in **Preferences > Toolkit**.
+
+| Group | Shapes | Extra fields |
+|---|---|---|
+| Basics | Box, Ramp, Cylinder, Cone, Sphere, Capsule, Torus | `segments`; Torus `thickness` |
+| Traversal | Stairs, SpiralStairs, CurvedRamp, Arch, DoorFrame, Pillar | `steps`, `innerRadius`, `angle`, `thickness` |
+| Architecture | Wall, Floor, Room, CornerWall, TWall | `openings` (doors/windows), `thickness`, `capped` (Room ceiling) |
+| Reference | ReferenceFigure (1.8 m), JumpGauge, Grid Floor | `steps` |
+
+Sizes are in metres. Most shapes have their pivot at the bottom centre and face +Z. The exceptions: Floor (pivot on the top surface), Room (pivot on the floor), CornerWall (pivot at the outer corner), and SpiralStairs/CurvedRamp (pivot at the centre of the curve). Each `GreyboxShapeType` value documents what `size` means for that shape.
+
+**Scripting and AI agents.** In editor code, use `GreyboxEditorUtility.Create`, which records Undo, places the shape in the open scene or prefab, and sets up materials. At runtime, use `GreyboxShape.Create`. Change fields, then call `Rebuild()`.
+
+```csharp
+using StuMillman.Toolkit.Greybox;
+using StuMillman.Toolkit.Editor.Greybox;
+
+var room = GreyboxEditorUtility.Create(GreyboxShapeType.Room, Vector3.zero, new Vector3(8, 3, 6));
+room.openings.Add(GreyboxOpening.Window(2.5f));
+room.capped = true;
+room.Rebuild();
+
+GreyboxEditorUtility.Create(GreyboxShapeType.Stairs, new Vector3(0, 0, 6), new Vector3(2, 3, 4));
+var wall = GreyboxEditorUtility.Create(GreyboxShapeType.Wall, new Vector3(4, 0, 0), new Vector3(6, 3, 0.2f), yaw: 90);
+wall.openings.Add(GreyboxOpening.Door(-1.5f));
+wall.Rebuild();
+```
 
 ### VFX Library and particle preview
 
