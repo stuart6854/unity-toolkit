@@ -3,6 +3,12 @@
 All notable changes to this package are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.18.1] - 2026-12-08
+
+### Fixed
+- `HitFlash` no longer erases existing MaterialPropertyBlock overrides. It saves each material slot's block when a flash starts, applies the flash on top of the current block (keeping other overrides), and restores the saved block when the flash ends or the component is disabled. A hit during an active flash extends it and keeps the original pre-flash state. Colours fade from the slot's overridden value if it had one.
+- `SoundPlayer` resets reused AudioSources to fresh defaults (distances, priority, rolloff, pan, spread, bypass/mute flags, etc.). `PlayClip` now behaves the same with a new or reused source, and `SoundCue` still applies its own values.
+
 ## [0.18.0] - 2026-12-08
 
 ### Added

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace StuMillman.Toolkit.Effects
@@ -23,12 +22,23 @@ namespace StuMillman.Toolkit.Effects
         [Tooltip("Colour property to tint. URP Lit/Unlit use _BaseColor.")]
         public string colorProperty = "_BaseColor";
 
+        /// <summary>Pre-flash state of one material slot.</summary>
+        sealed class Slot
+        {
+            public readonly MaterialPropertyBlock Original = new();
+            public Color BaseFrom;
+            public Color EmissionFrom;
+        }
+
         Renderer[] _renderers;
-        readonly List<Color[]> _originals = new();
-        MaterialPropertyBlock _block;
+        Slot[][] _slots;
+        MaterialPropertyBlock _work;
         Color _current;
         float _age = -1f;
         int _colorId, _emissionId;
+
+        /// <summary>True while a flash is fading.</summary>
+        public bool IsFlashing => _age >= 0f;
 
         void Awake() => Refresh();
 
@@ -36,25 +46,23 @@ namespace StuMillman.Toolkit.Effects
         public void Refresh()
         {
             Restore();
-            _block ??= new MaterialPropertyBlock();
+            _work ??= new MaterialPropertyBlock();
             _colorId = Shader.PropertyToID(colorProperty);
             _emissionId = Shader.PropertyToID("_EmissionColor");
             _renderers = GetComponentsInChildren<Renderer>(true);
-            _originals.Clear();
-            foreach (var r in _renderers)
-            {
-                var mats = r.sharedMaterials;
-                var colors = new Color[mats.Length];
-                for (var i = 0; i < mats.Length; i++)
-                    colors[i] = mats[i] != null && mats[i].HasProperty(_colorId) ? mats[i].GetColor(_colorId) : Color.white;
-                _originals.Add(colors);
-            }
+            _slots = null;
         }
 
         public void Flash() => Flash(color);
 
+        /// <summary>
+        /// Starts (or restarts) the flash. A hit during an active flash extends it; the state saved before the
+        /// first hit is what gets restored.
+        /// </summary>
         public void Flash(Color flashColor)
         {
+            if (_renderers == null) Refresh();
+            if (!IsFlashing) Capture();
             _current = flashColor;
             _age = 0f;
             Apply(1f);
@@ -62,13 +70,12 @@ namespace StuMillman.Toolkit.Effects
 
         void Update()
         {
-            if (_age < 0f) return;
+            if (!IsFlashing) return;
             _age += Time.deltaTime;
             var k = 1f - Mathf.Clamp01(_age / duration);
             if (k <= 0f)
             {
                 Restore();
-                _age = -1f;
                 return;
             }
 
@@ -77,33 +84,78 @@ namespace StuMillman.Toolkit.Effects
 
         void OnDisable() => Restore();
 
-        void Apply(float k)
+        /// <summary>Saves each slot's current property block and the colours to fade back to.</summary>
+        void Capture()
         {
+            _slots = new Slot[_renderers.Length][];
             for (var r = 0; r < _renderers.Length; r++)
             {
                 var renderer = _renderers[r];
                 if (renderer == null) continue;
-                var colors = _originals[r];
-                for (var i = 0; i < colors.Length; i++)
+
+                var mats = renderer.sharedMaterials;
+                var slots = new Slot[mats.Length];
+                for (var i = 0; i < mats.Length; i++)
                 {
-                    _block.Clear();
-                    _block.SetColor(_colorId, Color.Lerp(colors[i], _current, k));
-                    if (emission) _block.SetColor(_emissionId, _current * (k * 2f));
-                    renderer.SetPropertyBlock(_block, i);
+                    var slot = new Slot();
+                    renderer.GetPropertyBlock(slot.Original, i);
+                    var mat = mats[i];
+
+                    slot.BaseFrom = slot.Original.HasColor(_colorId) ? slot.Original.GetColor(_colorId)
+                        : mat != null && mat.HasProperty(_colorId) ? mat.GetColor(_colorId)
+                        : Color.white;
+
+                    slot.EmissionFrom = slot.Original.HasColor(_emissionId) ? slot.Original.GetColor(_emissionId)
+                        : mat != null && mat.HasProperty(_emissionId) && mat.IsKeywordEnabled("_EMISSION") ? mat.GetColor(_emissionId)
+                        : Color.black;
+
+                    slots[i] = slot;
+                }
+
+                _slots[r] = slots;
+            }
+        }
+
+        /// <summary>Writes the flash colours on top of each slot's current block, keeping its other overrides.</summary>
+        void Apply(float k)
+        {
+            if (_slots == null) return;
+            for (var r = 0; r < _renderers.Length; r++)
+            {
+                var renderer = _renderers[r];
+                var slots = _slots[r];
+                if (renderer == null || slots == null) continue;
+
+                var count = Mathf.Min(slots.Length, renderer.sharedMaterials.Length);
+                for (var i = 0; i < count; i++)
+                {
+                    renderer.GetPropertyBlock(_work, i);
+                    _work.SetColor(_colorId, Color.Lerp(slots[i].BaseFrom, _current, k));
+                    if (emission) _work.SetColor(_emissionId, Color.Lerp(slots[i].EmissionFrom, _current * 2f, k));
+                    renderer.SetPropertyBlock(_work, i);
                 }
             }
         }
 
+        /// <summary>Puts back each slot's pre-flash property block.</summary>
         void Restore()
         {
-            if (_renderers == null || _block == null) return;
-            _block.Clear();
-            foreach (var renderer in _renderers)
+            if (_slots != null && _renderers != null)
             {
-                if (renderer == null) continue;
-                for (var i = 0; i < renderer.sharedMaterials.Length; i++)
-                    renderer.SetPropertyBlock(_block, i);
+                for (var r = 0; r < _renderers.Length && r < _slots.Length; r++)
+                {
+                    var renderer = _renderers[r];
+                    var slots = _slots[r];
+                    if (renderer == null || slots == null) continue;
+
+                    var count = Mathf.Min(slots.Length, renderer.sharedMaterials.Length);
+                    for (var i = 0; i < count; i++)
+                        renderer.SetPropertyBlock(slots[i].Original, i);
+                }
             }
+
+            _slots = null;
+            _age = -1f;
         }
     }
 }
