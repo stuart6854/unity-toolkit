@@ -13,6 +13,7 @@ namespace StuMillman.Toolkit.Editor.VFX
         readonly HashSet<string> _selected = new(VfxLibrary.All.Select(e => e.Name));
         bool _useTint;
         Color _tint = Color.white;
+        Color _blood = VfxLibrary.DefaultBlood;
         bool _overwrite;
         Vector2 _scroll;
 
@@ -20,10 +21,10 @@ namespace StuMillman.Toolkit.Editor.VFX
         public static void Open()
         {
             var window = GetWindow<VfxLibraryWindow>("VFX Library");
-            window.minSize = new Vector2(340, 420);
+            window.minSize = new Vector2(340, 480);
         }
 
-        static string Folder
+        public static string Folder
         {
             get
             {
@@ -67,29 +68,40 @@ namespace StuMillman.Toolkit.Editor.VFX
             _useTint = EditorGUILayout.Toggle(new GUIContent("Tint", "Multiplies each effect's colours, e.g. blue sparks or green fire."), _useTint);
             using (new EditorGUI.DisabledScope(!_useTint))
                 _tint = EditorGUILayout.ColorField("Tint Colour", _tint);
-            _overwrite = EditorGUILayout.Toggle("Overwrite Existing", _overwrite);
+            _blood = EditorGUILayout.ColorField(new GUIContent("Blood Colour", "Used by blood effects and the blood splat decal. Not affected by Tint."), _blood);
+            _overwrite = EditorGUILayout.Toggle(new GUIContent("Overwrite Existing", "Regenerate existing prefabs, e.g. to apply a new tint or blood colour."), _overwrite);
 
             EditorGUILayout.HelpBox($"Prefabs go to {Folder}. Particle textures and materials are created if missing.", MessageType.None);
 
             using (new EditorGUI.DisabledScope(_selected.Count == 0))
             {
                 if (GUILayout.Button($"Create {_selected.Count} Effect(s)", GUILayout.Height(28)))
-                    Create(VfxLibrary.All.Where(e => _selected.Contains(e.Name)), _useTint, _tint, _overwrite);
+                    Create(VfxLibrary.All.Where(e => _selected.Contains(e.Name)), _useTint, _tint, _overwrite, _blood);
             }
+
+            EditorGUILayout.Space();
+            EditorGUILayout.HelpBox(
+                "Impact Kit: weapon, impact and blood effects, bullet hole / blood / scorch decals, the URP Decal renderer feature and " +
+                "Resources/ImpactLibrary.asset for the Impacts API (Impacts.Hit(hit), Impacts.MuzzleFlash(muzzle), ...).",
+                MessageType.Info);
+            if (GUILayout.Button("Create Impact Kit", GUILayout.Height(28)))
+                ImpactKit.Create(_blood, _overwrite);
         }
 
-        static string PathFor(VfxLibrary.Effect effect) => $"{Folder}/VFX_{effect.Name}.prefab";
+        static string PathFor(VfxLibrary.Effect effect) => PathFor(effect.Name);
 
-        /// <summary>Builds the effects and saves them as prefabs.</summary>
-        public static void Create(IEnumerable<VfxLibrary.Effect> effects, bool useTint, Color tint, bool overwrite)
+        public static string PathFor(string effectName) => $"{Folder}/VFX_{effectName}.prefab";
+
+        /// <summary>Builds the effects and saves them as prefabs. Returns false if URP's particle shader is missing.</summary>
+        public static bool Create(IEnumerable<VfxLibrary.Effect> effects, bool useTint, Color tint, bool overwrite, Color? blood = null)
         {
             var mats = ParticleMaterials.EnsureAll(ProjectSetupSettings.instance);
-            if (mats == null) return;
+            if (mats == null) return false;
 
             Directory.CreateDirectory(Folder);
             AssetDatabase.Refresh();
 
-            var context = new VfxLibrary.Context { Mats = mats, UseTint = useTint, Tint = tint };
+            var context = new VfxLibrary.Context { Mats = mats, UseTint = useTint, Tint = tint, Blood = blood ?? VfxLibrary.DefaultBlood };
             var created = 0;
             GameObject last = null;
 
@@ -107,6 +119,7 @@ namespace StuMillman.Toolkit.Editor.VFX
             AssetDatabase.SaveAssets();
             Debug.Log($"[Toolkit] Created {created} VFX prefab(s) in {Folder}.");
             if (last != null) EditorGUIUtility.PingObject(last);
+            return true;
         }
     }
 }

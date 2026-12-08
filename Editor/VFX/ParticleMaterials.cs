@@ -22,7 +22,11 @@ namespace StuMillman.Toolkit.Editor.VFX
             public Material Ring;        // Additive ring (shockwaves, pickups)
             public Material SoftAlpha;   // Alpha soft circle (dust, fireball)
             public Material Smoke;       // Alpha smoke with soft particles
+            public Material Chunk;       // Alpha irregular chunk (debris, splinters, shards)
+            public Material Brass;       // Opaque lit brass for mesh particles (shell casings)
         }
+
+        public const string LitShaderName = "Universal Render Pipeline/Particles/Simple Lit";
 
         public static string Folder(ProjectSetupSettings s) =>
             $"Assets/{s.rootFolder}/{s.particleMaterialsFolder}".Replace('\\', '/');
@@ -53,6 +57,8 @@ namespace StuMillman.Toolkit.Editor.VFX
                 Ring = GetOrCreate(folder, "M_Particle_Ring", shader, Tex(TextureSetup.Ring), Blend.Additive, false),
                 SoftAlpha = GetOrCreate(folder, "M_Particle_SoftAlpha", shader, Tex(TextureSetup.SoftCircle), Blend.Alpha, false),
                 Smoke = GetOrCreate(folder, "M_Particle_Smoke", shader, Tex(TextureSetup.Smoke), Blend.Alpha, true),
+                Chunk = GetOrCreate(folder, "M_Particle_Chunk", shader, ImpactTextures.EnsureChunk(settings), Blend.Alpha, false),
+                Brass = GetOrCreateOpaque(folder, "M_Particle_Brass", new Color(0.85f, 0.65f, 0.25f)),
             };
 
             AssetDatabase.SaveAssets();
@@ -70,6 +76,26 @@ namespace StuMillman.Toolkit.Editor.VFX
             mat.SetTexture("_BaseMap", texture);
             mat.SetColor("_BaseColor", Color.white);
             Configure(mat, blend, soft);
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
+        static Material GetOrCreateOpaque(string folder, string name, Color color)
+        {
+            var path = $"{folder}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null) return mat;
+
+            var shader = Shader.Find(LitShaderName);
+            if (shader == null) shader = Shader.Find(ShaderName);
+            mat = new Material(shader) { name = name };
+            mat.SetColor("_BaseColor", color);
+            mat.SetFloat("_Surface", 0f); // Opaque
+            mat.SetFloat("_ZWrite", 1f);
+            mat.SetFloat("_Smoothness", 0.7f);
+            mat.SetOverrideTag("RenderType", "Opaque");
+            mat.renderQueue = (int)RenderQueue.Geometry;
+            mat.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
             AssetDatabase.CreateAsset(mat, path);
             return mat;
         }

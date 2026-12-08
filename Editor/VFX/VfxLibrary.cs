@@ -9,13 +9,16 @@ namespace StuMillman.Toolkit.Editor.VFX
     /// Starter Shuriken effects built from code. Each builder returns a new (unsaved) GameObject.
     /// One-shot effects point along +Z (align them to a hit normal); upward effects point along +Y.
     /// </summary>
-    public static class VfxLibrary
+    public static partial class VfxLibrary
     {
         public class Context
         {
             public ParticleMaterials.Set Mats;
             public bool UseTint;
             public Color Tint = Color.white;
+
+            /// <summary>Blood colour (not affected by the tint).</summary>
+            public Color Blood = DefaultBlood;
 
             /// <summary>Applies the tint (if enabled) to a colour, keeping its alpha.</summary>
             public Color C(Color c) => UseTint ? new Color(c.r * Tint.r, c.g * Tint.g, c.b * Tint.b, c.a) : c;
@@ -34,6 +37,18 @@ namespace StuMillman.Toolkit.Editor.VFX
             new() { Name = "HitSparks", Category = "Combat", Description = "Short burst of stretched sparks along +Z.", Build = HitSparks },
             new() { Name = "MuzzleFlash", Category = "Combat", Description = "Bright flash with a few fast sparks along +Z.", Build = MuzzleFlash },
             new() { Name = "Explosion", Category = "Combat", Description = "Flash, fireball, smoke and debris sparks.", Build = Explosion },
+            new() { Name = "MuzzleFlashLarge", Category = "Weapons", Description = "Flash, forward streaks, smoke puff and a light pop. Attach to the muzzle (+Z).", Build = MuzzleFlashLarge },
+            new() { Name = "ShellEject", Category = "Weapons", Description = "Brass casing thrown to the right (+X) that bounces off the world.", Build = ShellEject },
+            new() { Name = "BulletTracer", Category = "Weapons", Description = "Fast glowing streak along +Z. Impacts.Tracer sets its range.", Build = BulletTracer },
+            new() { Name = "BarrelSmoke", Category = "Weapons", Description = "Thin wisp of smoke rising after a shot.", Build = BarrelSmoke },
+            new() { Name = "Impact_Concrete", Category = "Impacts", Description = "Grey dust, stone chips and a couple of sparks.", Build = ImpactConcrete },
+            new() { Name = "Impact_Metal", Category = "Impacts", Description = "Bright spark spray, flash and a little smoke.", Build = ImpactMetal },
+            new() { Name = "Impact_Wood", Category = "Impacts", Description = "Splinters and light brown dust.", Build = ImpactWood },
+            new() { Name = "Impact_Dirt", Category = "Impacts", Description = "Dirt clods and a brown dust plume.", Build = ImpactDirt },
+            new() { Name = "Impact_Water", Category = "Impacts", Description = "Droplet splash, ripple ring and mist.", Build = ImpactWater },
+            new() { Name = "Impact_Glass", Category = "Impacts", Description = "Glinting shards.", Build = ImpactGlass },
+            new() { Name = "BloodHit", Category = "Blood", Description = "Small blood spurt and mist along +Z. Uses the blood colour.", Build = BloodHit },
+            new() { Name = "BloodSpray", Category = "Blood", Description = "Heavy blood spray for big hits or kills. Uses the blood colour.", Build = BloodSpray },
             new() { Name = "DustPuff", Category = "Environment", Description = "Soft dust cloud, e.g. for landings or impacts.", Build = DustPuff },
             new() { Name = "FootstepDust", Category = "Environment", Description = "Small low dust puff for footsteps.", Build = FootstepDust },
             new() { Name = "SmokeColumn", Category = "Environment", Description = "Looping rising smoke.", Build = SmokeColumn },

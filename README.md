@@ -7,16 +7,16 @@ Personal toolkit for **Unity 6+**. It starts with a **Project Setup** window for
 In Unity, open **Window > Package Manager**, click **+ > Install package from git URL...**, then enter:
 
 ```
-https://github.com/stuart6854/unity-toolkit.git#v0.16.0
+https://github.com/stuart6854/unity-toolkit.git#v0.17.0
 ```
 
 You can also add it to `Packages/manifest.json`:
 
 ```json
-"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.16.0"
+"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.17.0"
 ```
 
-To get the latest commit on `main`, leave off `#v0.16.0`. Pinning a tag is recommended.
+To get the latest commit on `main`, leave off `#v0.17.0`. Pinning a tag is recommended.
 
 ## Project Setup
 
@@ -95,12 +95,49 @@ wall.Rebuild();
 | Category | Effects |
 |---|---|
 | Combat | HitSparks, MuzzleFlash, Explosion |
+| Weapons | MuzzleFlashLarge (with light pop), ShellEject, BulletTracer, BarrelSmoke |
+| Impacts | Impact_Concrete, Impact_Metal, Impact_Wood, Impact_Dirt, Impact_Water, Impact_Glass |
+| Blood | BloodHit, BloodSpray (use the **Blood Colour** setting) |
 | Environment | DustPuff, FootstepDust, SmokeColumn, Fire |
 | Pickups & Magic | PickupSparkle, MagicTrail, HealBurst, LevelUpRing |
 
 Tick the ones you want, optionally pick a tint (e.g. blue sparks), and click **Create**. They use the toolkit's particle textures and URP particle materials, which are created if missing. Hit and muzzle effects point along +Z, so align them to the hit normal. The smoke material uses soft particles, which need **Depth Texture** turned on in your URP asset.
 
 When you select a particle effect, the **Particle Preview** overlay appears in the Scene view. It can loop one-shot effects, restart, play/pause, change the simulation speed and show live stats.
+
+### Impact kit and combat effects
+
+**Create Impact Kit** (in the VFX Library window, or **Tools > Toolkit > Create Impact Kit**) sets up everything the `Impacts` API needs:
+
+- The weapon, impact and blood effects above.
+- Decal prefabs (`Decal_BulletHole`, `Decal_BloodSplat`, `Decal_Scorch`) using URP Decal Projectors. The blood colour is baked into the splat texture.
+- The **Decal** renderer feature on your URP renderers (added if missing).
+- `Assets/_Project/Resources/ImpactLibrary.asset`, which maps each surface to its effect, decal and sounds. `Impacts` loads it automatically. Add your own impact sounds there.
+
+To apply a new blood colour or tint, tick **Overwrite Existing** and run it again.
+
+```csharp
+using StuMillman.Toolkit.Effects;
+
+void Fire()
+{
+    Impacts.MuzzleFlash(muzzle);              // flash + light + barrel smoke, attached to the muzzle (+Z forward)
+    Impacts.EjectShell(ejectionPort);         // casing thrown to the port's +X
+    if (Physics.Raycast(muzzle.position, muzzle.forward, out var hit, 200f))
+    {
+        Impacts.Tracer(muzzle.position, hit.point);
+        Impacts.Hit(hit);                     // surface effect, bullet hole, sound (blood for Flesh)
+    }
+}
+
+Impacts.Blood(hitPoint, bulletDirection, heavy: true);  // spray + splat on the wall behind or the floor
+Impacts.Explosion(position);                             // explosion + scorch mark below
+```
+
+- **Surfaces:** add a **Surface** component (Concrete, Metal, Wood, Dirt, Water, Glass, Flesh) to a collider or a parent. Alternatively, name its Physics Material with the type (e.g. `PM_Metal`). Anything else uses the library's fallback (Concrete).
+- **Pooling:** everything is pooled through `VfxPool.Spawn(prefab, position, rotation)`. Effects return to the pool when their particles finish. Decals fade after `decalLifetime`, and the oldest are removed beyond `maxDecals`.
+- **Hit Flash** component: `GetComponent<HitFlash>().Flash()` briefly tints a character's renderers. It uses property blocks, so materials aren't changed.
+- **Damage Vignette** component (URP): `DamageVignette.Instance.Hit()` and `.SetHealth(hp / maxHp)` give a red edge flash and a pulsing low-health vignette. The camera needs **Post Processing** enabled.
 
 ### Hierarchy headers
 

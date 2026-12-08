@@ -3,6 +3,20 @@
 All notable changes to this package are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.17.0] - 2026-12-08
+
+### Added
+- **Combat effects** in the VFX Library:
+  - Weapons: MuzzleFlashLarge (flash, streaks, smoke, light pop), ShellEject (bouncing brass mesh particles), BulletTracer, BarrelSmoke.
+  - Impacts: Concrete, Metal, Wood, Dirt, Water, Glass.
+  - Blood: BloodHit, BloodSpray, with a Blood Colour setting.
+- **Impact kit** (Tools > Toolkit > Create Impact Kit): creates the effects, bullet hole / blood splat / scorch decal prefabs (URP Decal Projector), adds the Decal renderer feature, and creates `Resources/ImpactLibrary.asset`.
+- **Runtime API** (`StuMillman.Toolkit.Effects`):
+  - `Impacts.Hit(hit)`, `Blood`, `MuzzleFlash`, `EjectShell`, `Tracer`, `Explosion` and `Decal`, with surface lookup from a `Surface` component or the Physics Material name.
+  - `VfxPool` for pooling effects; decals fade out and are capped by count.
+  - `HitFlash`, `DamageVignette` (URP) and `LightFlash` components.
+- New particle texture/materials: `T_Particle_Chunk`, `M_Particle_Chunk`, `M_Particle_Brass`.
+
 ## [0.16.0] - 2026-12-07
 
 ### Added
