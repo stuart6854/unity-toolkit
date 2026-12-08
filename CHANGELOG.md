@@ -3,6 +3,24 @@
 All notable changes to this package are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.18.0] - 2026-12-08
+
+### Added
+- **Sound cues**: `SoundCue` assets (random clip without repeats, volume/pitch ranges, 2D/3D, mixer group, cooldown) played through a pooled `SoundPlayer`. Inspector preview.
+- **Runtime overlay** (UI Toolkit, created on demand):
+  - `Toasts.Show(message, type)`.
+  - `DamageNumbers.Show(position, amount)`: pooled floating numbers.
+  - `StatsOverlay`: FPS, frame-time graph, memory, GC and render counters; F3 toggles.
+- **ScriptableObject data**:
+  - Float/Int/Bool/String/Vector3 variables (reset on Play, live value in the Inspector).
+  - Constant-or-variable references with an Inspector dropdown.
+  - Game events (plain and typed) with listener components and a Raise button.
+  - `GameObjectSet` runtime sets with `RuntimeSetMember`.
+- **Interaction**:
+  - `Interactor` (look-at + proximity targeting, press/hold input, prompt with input icons and hold ring, simple inventory).
+  - `Interactable` base class.
+  - `Door`, `Pickup`, `Button` (`InteractButton`) and `Lever`.
+
 ## [0.17.0] - 2026-12-08
 
 ### Added

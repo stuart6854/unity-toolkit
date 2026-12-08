@@ -7,16 +7,16 @@ Personal toolkit for **Unity 6+**. It starts with a **Project Setup** window for
 In Unity, open **Window > Package Manager**, click **+ > Install package from git URL...**, then enter:
 
 ```
-https://github.com/stuart6854/unity-toolkit.git#v0.17.0
+https://github.com/stuart6854/unity-toolkit.git#v0.18.0
 ```
 
 You can also add it to `Packages/manifest.json`:
 
 ```json
-"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.17.0"
+"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.18.0"
 ```
 
-To get the latest commit on `main`, leave off `#v0.17.0`. Pinning a tag is recommended.
+To get the latest commit on `main`, leave off `#v0.18.0`. Pinning a tag is recommended.
 
 ## Project Setup
 
@@ -248,6 +248,82 @@ InputDeviceTracker.Changed += family => Debug.Log(family);
 ```
 
 Actions default to the project-wide actions (**Project Settings > Input System Package**). Set `InputPrompts.Actions` or the component's field to use another asset. Controls without an icon use `[Display Name]` text.
+
+### Sound cues
+
+**Create > Toolkit > Sound Cue**: random clip (no repeats), volume/pitch ranges, 2D/3D, distances, mixer group, cooldown. **Play** in the Inspector previews it. Sounds go through a pool of AudioSources (`SoundPlayer`, max 32 voices; the oldest is reused).
+
+```csharp
+[SerializeField] SoundCue footstep;
+footstep.Play(transform.position);   // 3D at a point
+uiClick.Play();                      // 2D
+engine.PlayAttached(transform);      // follows the object
+```
+
+### Toasts, damage numbers and stats (UI Toolkit, no setup)
+
+These create their own screen overlay on first use. You don't need a Canvas, UIDocument or assets.
+
+```csharp
+Toasts.Show("Checkpoint reached", ToastType.Success);           // StuMillman.Toolkit.UI
+DamageNumbers.Show(hit.point, 42f, critical: true);
+DamageNumbers.Show(pos, "+25", Color.green);
+StatsOverlay.Enable();                                          // StuMillman.Toolkit.Diagnostics, F3 toggles
+```
+
+- Toasts stack in a corner (`Toasts.Position`, `Duration`, `MaxVisible`).
+- Damage numbers rise, drift and fade, pop in on criticals, and are pooled.
+- The **Stats Overlay** (component, or `StatsOverlay.Enable()`) shows:
+  - FPS with min/max and a frame-time graph with 60/30 FPS lines
+  - memory, GC heap and GC allocations per frame
+  - draw calls, batches, SetPass calls and triangles
+
+  Draw calls, batches, SetPass and GC per frame need the Editor or a Development Build. By default the overlay only runs in those (`developmentOnly`).
+
+### ScriptableObject variables, events and runtime sets
+
+`StuMillman.Toolkit.Data`. Create them under **Create > Toolkit**.
+
+| Type | Use |
+|---|---|
+| `FloatVariable`, `IntVariable`, `BoolVariable`, `StringVariable`, `Vector3Variable` | Shared values with a `Changed` event. They reset to `initialValue` when Play Mode starts. The Inspector shows the live value. |
+| `FloatReference`, `IntReference`, ... | Fields that are either a constant or a variable, chosen in the Inspector with a dropdown. |
+| `GameEvent`, `IntEvent`, `FloatEvent`, `StringEvent`, `GameObjectEvent`, `Vector3Event` | Events in assets. Raise them from code; listen in code or with `GameEventListener` / `IntEventListener` (UnityEvents). The Inspector has a **Raise** button in Play Mode. |
+| `GameObjectSet` + `RuntimeSetMember` | Live lists of objects (e.g. all enemies). `Closest(position)` is included. |
+
+```csharp
+public FloatReference moveSpeed = new(5f);
+[SerializeField] FloatVariable health;
+[SerializeField] GameEvent playerDied;
+
+health.Value -= damage;
+if (health.Value <= 0f) playerDied.Raise();
+```
+
+### Interaction
+
+`StuMillman.Toolkit.Interaction`.
+
+- **Interactor** (on the player) targets what the camera looks at within `reach`. If there's nothing, it falls back to the nearest interactable in front within `proximityRadius`. It shows a prompt (e.g. "[E] Open", with input prompt icons if set up) and handles press and hold, with a progress ring.
+  - Input: assign an Interact action, or it uses E / the gamepad west button.
+  - It also holds a simple inventory (`AddItem`, `HasItem`, `RemoveItem`).
+- **Interactable** is the base class. Settings: `prompt`, `holdDuration`, a sound cue, a toast, a `GameEvent` to raise and an `onInteract` UnityEvent. Needs a collider for look-at targeting.
+- Built-ins:
+  - **Door**: rotates on a hinge (swinging away from the player) or slides. Can be locked, optionally unlocked by an item.
+  - **Pickup**: adds an item. Can be collected on touch.
+  - **Button**: press animation and cooldown.
+  - **Lever**: on/off, with events and an optional `BoolVariable`.
+
+```csharp
+public class Terminal : Interactable
+{
+    protected override bool OnInteract(Interactor who)
+    {
+        Toasts.Show("Access granted");
+        return true; // false = nothing happened (no sound/toast/events)
+    }
+}
+```
 
 ## Releasing
 
