@@ -3,6 +3,11 @@
 All notable changes to this package are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.18.2] - 2026-12-09
+
+### Fixed
+- `BootstrapPlayMode.WillLoadEditedScene` no longer stays true for the whole Play session. It now becomes false once the edited scene has loaded, so Bootstrap's `Awake`/`Start` still see true. It is also cleared, and nothing is loaded, when Play Mode didn't start in the Bootstrap scene (e.g. play-mode tests that load Bootstrap themselves).
+
 ## [0.18.1] - 2026-12-08
 
 ### Fixed

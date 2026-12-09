@@ -68,14 +68,15 @@ namespace StuMillman.Toolkit.Editor.Tools
                     break;
 
                 case PlayModeStateChange.EnteredEditMode:
-                    SessionState.EraseString(ScenesKey);
+                    SceneManager.sceneLoaded -= OnSceneLoaded;
+                    BootstrapPlayMode.Clear();
                     break;
             }
         }
 
         static void RememberEditedScenes()
         {
-            SessionState.EraseString(ScenesKey);
+            BootstrapPlayMode.Clear();
             if (EditorSceneManager.playModeStartScene == null)
                 return;
 
@@ -91,7 +92,10 @@ namespace StuMillman.Toolkit.Editor.Tools
                 .ToArray();
 
             if (paths.Length > 0)
+            {
                 SessionState.SetString(ScenesKey, string.Join("|", paths));
+                SessionState.SetString(BootstrapPlayMode.BootstrapKey, bootstrap);
+            }
         }
 
         static void LoadEditedScenes()
@@ -100,12 +104,33 @@ namespace StuMillman.Toolkit.Editor.Tools
             if (string.IsNullOrEmpty(saved))
                 return;
 
+            // Only load when Play Mode actually started in Bootstrap (not e.g. a play-mode test's scene).
+            if (SceneManager.GetActiveScene().path != SessionState.GetString(BootstrapPlayMode.BootstrapKey, string.Empty))
+            {
+                BootstrapPlayMode.Clear();
+                return;
+            }
+
             var paths = saved.Split('|');
+            _firstEditedScene = paths[0];
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+
             for (var i = 0; i < paths.Length; i++)
             {
                 var mode = i == 0 ? LoadSceneMode.Single : LoadSceneMode.Additive;
                 EditorSceneManager.LoadSceneInPlayMode(paths[i], new LoadSceneParameters(mode));
             }
+        }
+
+        static string _firstEditedScene;
+
+        // Bootstrap's Awake/Start have run by now, so the flag is no longer needed for this session.
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.path != _firstEditedScene) return;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            BootstrapPlayMode.Clear();
         }
     }
 }
