@@ -7,16 +7,16 @@ Personal toolkit for **Unity 6+**. It starts with a **Project Setup** window for
 In Unity, open **Window > Package Manager**, click **+ > Install package from git URL...**, then enter:
 
 ```
-https://github.com/stuart6854/unity-toolkit.git#v0.18.2
+https://github.com/stuart6854/unity-toolkit.git#v0.18.3
 ```
 
 You can also add it to `Packages/manifest.json`:
 
 ```json
-"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.18.2"
+"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.18.3"
 ```
 
-To get the latest commit on `main`, leave off `#v0.18.2`. Pinning a tag is recommended.
+To get the latest commit on `main`, leave off `#v0.18.3`. Pinning a tag is recommended.
 
 ## Project Setup
 
@@ -31,7 +31,7 @@ Open it from **Tools > Toolkit > Project Setup**. Tick the sections you want, th
 | Scenes | Creates `Bootstrap`, `MainMenu` and `Game` scenes in `Assets/_Project/Scenes` and adds them to Build Settings. Each can include a camera and light, organiser objects, a URP Global Volume and a ground plane with cubes. Opens `Bootstrap` and deletes the template's `SampleScene`. Existing scenes are never overwritten. |
 | Project Settings | Sets company/product name and bundle ID, Linear color space, fast Enter Play Mode and Input System-only input handling (asks to restart the editor). |
 | Assembly Definitions | Creates `<Product>.Runtime` and `<Product>.Editor` asmdefs in `_Project/Scripts/Runtime` and `Editor`, referencing common packages. |
-| Packages | Installs `com.unity.inputsystem`, `com.unity.cinemachine` and `com.unity.ai.navigation`. Removes unneeded template packages (Version Control, Visual Scripting, Multiplayer Center) and unused built-in modules (2D, XR/VR, analytics, video, asset bundles, terrain and more; see the list in the window). Packages already in the right state are skipped. Optional packages (Alchemy, UniTask, PrimeTween, ALINE) are installed only when ticked. |
+| Packages | Installs `com.unity.inputsystem`, `com.unity.cinemachine` and `com.unity.ai.navigation`. Removes unneeded template packages (Version Control, Visual Scripting, Multiplayer Center) and unused built-in modules (2D, XR/VR, analytics, video, asset bundles, terrain and more; see the list in the window). Packages already in the right state are skipped. Optional packages (Alchemy, UniTask, PrimeTween, ALINE) are installed only when ticked. PrimeTween (free UPM version) and ALINE come from the Asset Store: add them to your account, then install them from **Package Manager > My Assets**. The window reminds you and links to their store pages. |
 
 Every list can be edited in the window. Settings are saved per project to `ProjectSettings/StuMillmanToolkit/ProjectSetupSettings.asset`.
 

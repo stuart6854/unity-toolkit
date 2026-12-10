@@ -3,6 +3,11 @@
 All notable changes to this package are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.18.3] - 2026-12-10
+
+### Changed
+- PrimeTween is now installed from its Asset Store **UPM version** (Package Manager > My Assets) instead of the npm scoped registry. The Project Setup reminder offers to open its Asset Store page. Saved settings are migrated, keeping whether PrimeTween was ticked. An npm registry already added to a project's manifest is left alone.
+
 ## [0.18.2] - 2026-12-09
 
 ### Fixed

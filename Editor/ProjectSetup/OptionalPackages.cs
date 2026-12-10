@@ -43,15 +43,7 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
                 description = "Allocation-free async/await for Unity (Cysharp).",
                 packages = { "com.cysharp.unitask=https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask" },
             },
-            new OptionalPackage
-            {
-                displayName = "PrimeTween",
-                description = "Fast, allocation-free tweening and animation library. Adds the npm scoped registry.",
-                packages = { "com.kyrylokuzyk.primetween" },
-                registryName = "npm",
-                registryUrl = "https://registry.npmjs.org",
-                registryScope = "com.kyrylokuzyk",
-            },
+            PrimeTween(),
             new OptionalPackage
             {
                 displayName = "ALINE (Asset Store)",
@@ -60,6 +52,18 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
                 assetStoreUrl = "https://assetstore.unity.com/search#q=ALINE",
                 detectType = "Drawing.Draw",
             },
+        };
+
+        /// <summary>
+        /// PrimeTween's free "UPM version" on the Asset Store. Add it to your account, then install it from
+        /// Package Manager > My Assets. No scoped registry needed.
+        /// </summary>
+        public static OptionalPackage PrimeTween() => new()
+        {
+            displayName = "PrimeTween",
+            description = "Fast, allocation-free tweening library. Free UPM version from the Asset Store: add it to your account, then install it from Package Manager > My Assets.",
+            assetStoreUrl = "https://assetstore.unity.com/packages/tools/primetween-high-performance-animations-and-sequences-7148743",
+            detectType = "PrimeTween.Tween",
         };
 
         public bool IsManualAndMissing =>
@@ -88,13 +92,16 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
         {
             foreach (var p in settings.optionalPackages.Where(p => p.enabled && p.IsManualAndMissing))
             {
-                Debug.LogWarning($"[Toolkit] {p.displayName} must be imported manually from Package Manager > My Assets.");
-                if (EditorUtility.DisplayDialog($"Import {p.displayName}",
-                        $"{p.displayName} can't be installed automatically. Import it from Package Manager > My Assets.",
-                        "Open Package Manager", "Later"))
-                {
-                    UnityEditor.PackageManager.UI.Window.Open(string.Empty);
-                }
+                Debug.LogWarning($"[Toolkit] {p.displayName} must be installed manually from Package Manager > My Assets.");
+                var hasStorePage = !string.IsNullOrEmpty(p.assetStoreUrl);
+                var choice = EditorUtility.DisplayDialogComplex($"Install {p.displayName}",
+                    $"{p.displayName} comes from the Asset Store, so it can't be installed automatically.\n\n" +
+                    (hasStorePage ? "If it isn't in your account yet, open its Asset Store page and add it. Then " : "") +
+                    "install it from Package Manager > My Assets.",
+                    "Open Package Manager", "Later", hasStorePage ? "Open Asset Store Page" : "");
+
+                if (choice == 0) UnityEditor.PackageManager.UI.Window.Open(string.Empty);
+                else if (choice == 2 && hasStorePage) Application.OpenURL(p.assetStoreUrl);
             }
         }
     }

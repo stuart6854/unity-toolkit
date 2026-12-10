@@ -183,7 +183,7 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
             "com.unity.modules.tetgen",
         };
 
-        const int CurrentSettingsVersion = 4;
+        const int CurrentSettingsVersion = 5;
 
         [SerializeField, HideInInspector] int settingsVersion;
 
@@ -220,6 +220,19 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
                 foreach (var entry in OptionalPackage.Defaults())
                     if (!optionalPackages.Exists(p => p.displayName == entry.displayName))
                         optionalPackages.Add(entry);
+            }
+
+            if (settingsVersion < 5)
+            {
+                // PrimeTween: npm scoped registry -> Asset Store UPM version. Keeps whether it was ticked.
+                optionalPackages ??= new List<OptionalPackage>();
+                var index = optionalPackages.FindIndex(p => p.displayName == "PrimeTween");
+                if (index >= 0)
+                {
+                    var replacement = OptionalPackage.PrimeTween();
+                    replacement.enabled = optionalPackages[index].enabled;
+                    optionalPackages[index] = replacement;
+                }
             }
 
             settingsVersion = CurrentSettingsVersion;
