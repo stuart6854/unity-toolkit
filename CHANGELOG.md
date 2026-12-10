@@ -3,6 +3,12 @@
 All notable changes to this package are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.19.0] - 2026-12-10
+
+### Added
+- `AGENTS.md` in the package root: a guide for AI coding agents covering namespaces, optional-package defines, conventions, recipes for every runtime API and common mistakes.
+- Project Setup **Agent Docs** step and **Tools > Toolkit > Write Agent Docs**: writes a project-level `AGENTS.md` (folders, asmdefs, packages, build scenes, render pipeline, input handling, domain reload, path to the Toolkit guide, Unity working rules). Only the generated section is rewritten. Optionally creates `CLAUDE.md` with `@AGENTS.md`, or adds that import to an existing one.
+
 ## [0.18.3] - 2026-12-10
 
 ### Changed

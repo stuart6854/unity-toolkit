@@ -129,6 +129,9 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
         [Tooltip("Assemblies referenced by the project's asmdefs. Missing ones are ignored by Unity.")]
         public List<string> asmdefReferences = new(DefaultAsmdefReferences);
 
+        [Tooltip("Also create CLAUDE.md (or add an @AGENTS.md import to an existing one) so Claude Code reads AGENTS.md.")]
+        public bool writeClaudeMd = true;
+
         static readonly string[] DefaultAsmdefReferences =
         {
             "Unity.InputSystem",
@@ -310,6 +313,7 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
             overwriteGitFiles = false;
             scriptsFolder = "Scripts";
             asmdefReferences = new List<string>(DefaultAsmdefReferences);
+            writeClaudeMd = true;
             settingsVersion = CurrentSettingsVersion;
         }
 

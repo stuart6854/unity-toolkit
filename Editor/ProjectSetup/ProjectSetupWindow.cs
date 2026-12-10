@@ -17,6 +17,7 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
         bool _doTextures = true;
         bool _doScenes = true;
         bool _doPackages = true;
+        bool _doAgentDocs = true;
 
         [MenuItem("Tools/Toolkit/Project Setup", priority = 0)]
         public static void Open()
@@ -122,6 +123,14 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
                     AssemblySetup.Create(settings);
             });
 
+            Section("Agent Docs (AGENTS.md / CLAUDE.md)", ref _doAgentDocs, () =>
+            {
+                Prop("writeClaudeMd");
+                EditorGUILayout.HelpBox("Writes AGENTS.md in the project root for AI coding agents: folders, asmdefs, packages, scenes and settings. Only the generated section is rewritten.", MessageType.None);
+                if (GUILayout.Button("Write Agent Docs"))
+                    AgentDocsSetup.Write(settings);
+            });
+
             Section("Packages", ref _doPackages, () =>
             {
                 Prop("packages");
@@ -170,6 +179,7 @@ namespace StuMillman.Toolkit.Editor.ProjectSetup
             if (_doScenes) SceneSetup.CreateScenes(settings);
             if (_doProjectSettings) ProjectSettingsSetup.Apply(settings);
             if (_doAssemblies) AssemblySetup.Create(settings);
+            if (_doAgentDocs) AgentDocsSetup.Write(settings);
             // Packages last: installing triggers a domain reload.
             if (_doPackages) ApplyPackages(settings);
             // Restart prompt waits until packages finish (or shows now if nothing is running).
