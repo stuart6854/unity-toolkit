@@ -164,6 +164,15 @@ await SceneLoader.Load("Game", loadingScene: "Loading");
   - It's false in builds, and it clears once the edited scene loads.
 - **Build info.** `BuildInfo.Current` exposes `Version`, `BuildNumber`, `Commit`, `Branch`, `IsDirty`, `BuildTimeUtc` and `ShortString`. It's filled in at build time.
 
+### Blender sync (`StuMillman.Toolkit.Editor.Blender`, editor only)
+
+- `.blend` files go in `<project>/Blender/`, not in `Assets`. Saving one writes an FBX to the models folder (default `Assets/<root>/Art/Models/Blender`), mirroring subfolders. Don't edit those FBX files; the next save overwrites them.
+- Both folders are set in `ProjectSettings/StuMillmanToolkit/BlenderSync.json`.
+- **Axes:** Blender `(x, y, z)` becomes Unity `(-x, z, -y)`. Model with the front facing Blender's -Y so it faces +Z in Unity.
+- **Names:** `UBX_` box, `USP_` sphere, `UCP_` capsule, `UCX_` convex and `UMC_` concave colliders; `_LOD0`, `_LOD1`... for LODs; a leading `_` isn't exported.
+- **Materials** match project materials by name (`Wood` finds `Wood` or `M_Wood`).
+- Objects named `[Blender] ...` in a scene are the live link's temporary preview. Don't reference or save them.
+
 ## Editor tools (menus)
 
 | Tool | Where |
@@ -175,6 +184,7 @@ await SceneLoader.Load("Game", loadingScene: "Loading");
 | Greybox Palette | `Tools > Toolkit > Greybox Palette` |
 | Scene Switcher | `Tools > Toolkit > Switch Scene...` |
 | Agent docs (this project's AGENTS.md) | `Tools > Toolkit > Write Agent Docs` |
+| Blender Sync | `Tools > Toolkit > Blender Sync` |
 | Preferences | `Preferences > Toolkit` |
 
 Hierarchy headers: name a GameObject `--- Name ---` to make it a header. Headers are stripped from builds.

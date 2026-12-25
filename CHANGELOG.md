@@ -3,6 +3,14 @@
 All notable changes to this package are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.20.0] - 2026-12-25
+
+### Added
+- **Blender sync** (**Tools > Toolkit > Blender Sync**), with a Blender 4.2+ add-on that ships in the package and an **Install Add-on** button.
+  - Exports FBX into the Unity project when you save in Blender: one per file, or one per top-level collection.
+  - Import rules for the synced folder: colliders from name prefixes, LOD heights, and project materials matched by name.
+  - Live link: previews Blender edits in the active scene. Off by default.
+
 ## [0.19.0] - 2026-12-10
 
 ### Added

@@ -7,16 +7,16 @@ Personal toolkit for **Unity 6+**. It starts with a **Project Setup** window for
 In Unity, open **Window > Package Manager**, click **+ > Install package from git URL...**, then enter:
 
 ```
-https://github.com/stuart6854/unity-toolkit.git#v0.19.0
+https://github.com/stuart6854/unity-toolkit.git#v0.20.0
 ```
 
 You can also add it to `Packages/manifest.json`:
 
 ```json
-"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.19.0"
+"com.stumillman.toolkit": "https://github.com/stuart6854/unity-toolkit.git#v0.20.0"
 ```
 
-To get the latest commit on `main`, leave off `#v0.19.0`. Pinning a tag is recommended.
+To get the latest commit on `main`, leave off `#v0.20.0`. Pinning a tag is recommended.
 
 ## AI coding agents
 
@@ -162,6 +162,29 @@ Configure both in **Edit > Preferences > Toolkit** (per user):
 ### Screenshots
 
 **Tools > Toolkit > Screenshot**. Press **F12** to capture the Game view, or use the x2/x4 menu items. Files are saved to `<Project>/Screenshots` (git-ignored).
+
+## Blender sync
+
+Exports from Blender (4.2+) to your Unity project on save, with an optional live preview in the Scene view.
+
+1. In Unity, open **Tools > Toolkit > Blender Sync**, check the folders, click **Apply**, then **Install Add-on**.
+2. Restart Blender and tick **Toolkit Unity Sync** in **Edit > Preferences > Add-ons**.
+3. Save your `.blend` files in `<project>/Blender/`. Keep them out of `Assets`, or Unity imports them a second time.
+4. Save in Blender. `Blender/Props/Crate.blend` becomes `Assets/_Project/Art/Models/Blender/Props/Crate.fbx`.
+
+The options are in Blender's 3D View sidebar (**N** > **Unity**): export on save, one FBX per file or per top-level collection, file name, and the live link. In per-collection mode, objects outside a collection aren't exported.
+
+| In Blender | In Unity |
+|---|---|
+| Object facing -Y (Front view) | Faces +Z, with zero rotation and a scale of 1. Rigged files get a -90 X rotation on the root |
+| `UBX_`, `USP_`, `UCP_`, `UCX_`, `UMC_` name prefix | Box, sphere, capsule, convex mesh or concave mesh collider, without a renderer |
+| `_LOD0`, `_LOD1`... name suffix | `LODGroup`, with screen heights from the settings |
+| Material `Wood` | Project material `Wood` or `M_Wood` if there is one, else the fallback or the imported material |
+| Object or collection name starting with `_`, or object disabled in renders | Not exported (collision shapes always are) |
+
+The rules only apply to FBX files in the models folder.
+
+**Live link:** turn it on in the Unity settings page and in Blender's sidebar. Edits appear in the active scene as you make them. If the model is already in the scene, the preview takes its place there and the model is hidden in the Scene view (not the Game view). The preview is never saved. Saving in Blender replaces it with the real import. It pauses in Play Mode, and only accepts connections from your own computer.
 
 ## Build info
 
